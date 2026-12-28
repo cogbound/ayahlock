@@ -1,0 +1,26 @@
+{
+ "bn": {
+  "name": "Al-Mukhtasar fi Tafsir al-Quran",
+  "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+  "version": "QuranEnc API, 29 Oct 2026",
+  "key": "bengali_mokhtasar",
+  "sourceFile": "bengali_mokhtasar",
+  "sha256": "650155daeab14586dc041c4b392415b1906434630d528f96936317f58ffc877f"
+ },
+ "en": {
+  "name": "Al-Mukhtasar fi Tafsir al-Quran",
+  "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+  "version": "QuranEnc API, 29 Oct 2026",
+  "key": "english_mokhtasar",
+  "sourceFile": "english_mokhtasar",
+  "sha256": "c57e603c80c456f5b58d0593b816761b09a35b661db85a7ad9105526f81588d6"
+ },
+ "hi": {
+  "name": "Al-Mukhtasar fi Tafsir al-Quran",
+  "publisher": "Tafsir Center for Quranic Studies · QuranEnc.com",
+  "version": "QuranEnc API, 29 Oct 2026",
+  "key": "hindi_mokhtasar",
+  "sourceFile": "hindi_mokhtasar",
+  "sha256": "2041658c0b6192b3195003f60e69b29e1625eb6fc421b0b761e06988a6a7e604"
+ }
+}

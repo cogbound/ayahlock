@@ -1,0 +1,19 @@
+name: lock_wallpaper
+description: Sets the Android lock and home screen wallpaper from an image file.
+version: 0.1.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.12.0
+  flutter: '>=3.44.0' # built-in Kotlin (AGP 9) needs Flutter 3.44+
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.ayahlock.lock_wallpaper
+        pluginClass: LockWallpaperPlugin
