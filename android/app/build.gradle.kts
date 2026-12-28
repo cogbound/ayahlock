@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ayahlock.ayah_lock"
+        applicationId = "com.cogbound.ayahlock"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
