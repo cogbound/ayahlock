@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_state.dart';
+import '../data/features.dart';
 import '../data/verses.dart';
 import '../l10n/l10n.dart';
 import '../quran/quran.dart';
@@ -831,12 +832,14 @@ class _ReaderSettings extends StatelessWidget {
                             : () => Navigator.of(context).push(
                                 MaterialPageRoute(builder: (_) => PremiumScreen(state: state))),
                       ),
-                      const Divider(height: 1),
-                      SwitchListTile(
-                        title: Text(t("Translator's footnotes")),
-                        value: s.quranNotes,
-                        onChanged: (v) => state.updateReader((x) => x.quranNotes = v),
-                      ),
+                      if (translatorNotesEnabled) ...[
+                        const Divider(height: 1),
+                        SwitchListTile(
+                          title: Text(t("Translator's footnotes")),
+                          value: s.quranNotes,
+                          onChanged: (v) => state.updateReader((x) => x.quranNotes = v),
+                        ),
+                      ],
                     ],
                   ),
                 ),

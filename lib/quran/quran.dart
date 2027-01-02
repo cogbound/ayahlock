@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart' show rootBundle;
 
+import '../data/features.dart';
 import '../data/surah_names.dart';
 import '../data/verses.dart';
 import '../l10n/l10n.dart';
@@ -74,6 +75,7 @@ class Quran {
   }
 
   static Future<Map<String, String>> _notesFor(String lang, int surah) async {
+    if (!translatorNotesEnabled) return const {};
     final key = '$lang/$surah';
     final hit = _notes[key];
     if (hit != null) return hit;
@@ -231,6 +233,7 @@ class Tafsir {
 
   /// The tafsir to show for an app language: in that language, else English, else none.
   static Future<TafsirInfo?> forLanguage(String lang) async {
+    if (!tafsirEnabled) return null;
     final idx = await index();
     return idx[lang] ?? idx['en'];
   }
