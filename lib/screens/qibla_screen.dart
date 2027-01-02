@@ -187,46 +187,28 @@ class QiblaView extends StatelessWidget {
                   tween: Tween(end: turns),
                   duration: const Duration(milliseconds: 250),
                   builder: (context, v, _) => CustomPaint(
-                    painter: _Dial(qibla: qibla, north: -v * 360, aligned: aligned, live: h != null),
+                    painter: _Dial(qibla: qibla, north: -v * 360, aligned: aligned),
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 22),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-            decoration: BoxDecoration(
-              color: aligned ? C.green : Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: cardShadow,
-            ),
-            child: Column(
-              children: [
-                // Always one line, so the card does not jump while turning.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(title,
-                      maxLines: 1,
-                      style: TextStyle(
-                          fontSize: 26,
-                          height: 1.3,
-                          fontWeight: FontWeight.w600,
-                          color: aligned ? Colors.white : C.green)),
-                ),
-                const SizedBox(height: 2),
-                Text(hint,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, height: 1.4, color: aligned ? Colors.white : C.muted)),
-              ],
-            ),
+          const SizedBox(height: 28),
+          // Always one line, so nothing jumps while turning.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(title,
+                maxLines: 1,
+                style: TextStyle(
+                    fontSize: 28, height: 1.3, fontWeight: FontWeight.w600, color: aligned ? C.green : C.ink)),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 4),
+          Text(hint, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, height: 1.4, color: C.muted)),
+          const SizedBox(height: 28),
           Text(
             t('If the direction looks wrong, move away from metal and magnets, and move the phone in a figure 8 a few times.'),
             textAlign: TextAlign.center,
-            style: const TextStyle(color: C.muted, fontSize: 15, height: 1.45),
+            style: const TextStyle(color: C.muted, fontSize: 14, height: 1.45),
           ),
         ],
       ),
@@ -234,12 +216,11 @@ class QiblaView extends StatelessWidget {
   }
 }
 
-/// The compass: a ring, the four directions, and an arrow to the Qibla. The
-/// gold arc on the ring is how far there is still to turn.
+/// The compass, kept bare: a thin circle, the four directions and an arrow.
 class _Dial extends CustomPainter {
   final double qibla, north; // degrees; [north] is where north is drawn, clockwise from the top
-  final bool aligned, live;
-  _Dial({required this.qibla, required this.north, required this.aligned, required this.live});
+  final bool aligned;
+  _Dial({required this.qibla, required this.north, required this.aligned});
 
   static Offset _at(double degrees, double r) {
     final a = (degrees - 90) * math.pi / 180;
@@ -250,39 +231,15 @@ class _Dial extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final k = size.shortestSide / 340; // everything is drawn for a width of 340
-    final ring = 142 * k, face = 130 * k, band = 18 * k;
-    final to = north + qibla; // where the Qibla is drawn
+    final ring = 138 * k;
 
-    // Ring and face
     canvas.drawCircle(
-        c + Offset(0, 8 * k),
+        c,
         ring,
         Paint()
-          ..color = const Color(0x260C4A3C)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 16 * k));
-    canvas.drawCircle(c, ring + band / 2, Paint()..color = aligned ? C.green : const Color(0xFFD3E8E0));
-    canvas.drawCircle(c, face, Paint()..color = Colors.white);
-
-    // A faint eight-pointed star, the same as on the verse numbers
-    final star = Path();
-    for (var i = 0; i < 16; i++) {
-      final p = c + _at(north + i * 22.5, (i.isEven ? 76 : 62) * k);
-      i == 0 ? star.moveTo(p.dx, p.dy) : star.lineTo(p.dx, p.dy);
-    }
-    canvas.drawPath(star..close(), Paint()..color = const Color(0xFFEFF6F3));
-
-    // Small marks, without the four places where the names stand
-    for (var d = 0; d < 360; d += 6) {
-      if (d % 90 == 0) continue;
-      final big = d % 30 == 0;
-      canvas.drawLine(
-          c + _at(north + d, face - 6 * k),
-          c + _at(north + d, face - (big ? 16 : 11) * k),
-          Paint()
-            ..color = big ? const Color(0xFF7FA99A) : const Color(0xFFC9D9D3)
-            ..strokeWidth = (big ? 2 : 1.4) * k
-            ..strokeCap = StrokeCap.round);
-    }
+          ..color = aligned ? C.green : const Color(0xFFCBD9D3)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (aligned ? 3 : 1.5) * k);
 
     // The names stay upright while the dial turns
     const names = ['N', 'E', 'S', 'W'];
@@ -292,82 +249,51 @@ class _Dial extends CustomPainter {
           text: t(names[i]),
           style: TextStyle(
             fontFamily: appFont,
-            fontSize: 15.5 * k,
+            fontSize: 15 * k,
             height: 1.2,
-            fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
-            color: i == 0 ? C.rose : C.ink,
+            fontWeight: i == 0 ? FontWeight.w600 : FontWeight.w400,
+            color: i == 0 ? C.ink : C.muted,
           ),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      // Wide names move further in at the sides, so they never touch the marks.
+      // Wide names move further in at the sides, so they never touch the circle.
       final d = _at(north + i * 90, 1);
       final inset = d.dx.abs() * tp.width / 2 + d.dy.abs() * tp.height / 2;
-      tp.paint(canvas, c + d * (face - 19 * k - inset) - Offset(tp.width / 2, tp.height / 2));
+      tp.paint(canvas, c + d * (ring - 12 * k - inset) - Offset(tp.width / 2, tp.height / 2));
       tp.dispose();
     }
 
-    // How far there is still to turn
-    final turn = (to + 540) % 360 - 180;
-    if (live && !aligned) {
-      canvas.drawArc(
-          Rect.fromCircle(center: c, radius: ring - 3 * k),
-          -math.pi / 2,
-          turn * math.pi / 180,
-          false,
-          Paint()
-            ..color = C.gold
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 7 * k
-            ..strokeCap = StrokeCap.round);
-    }
-
-    // The arrow: one half lighter than the other, like a folded sheet
+    // The arrow to the Qibla
     canvas.save();
     canvas.translate(c.dx, c.dy);
-    canvas.rotate(to * math.pi / 180);
+    canvas.rotate((north + qibla) * math.pi / 180);
     final arrow = Path()
-      ..moveTo(0, -56 * k) // short enough to stay clear of the names
-      ..lineTo(31 * k, 42 * k)
+      ..moveTo(0, -58 * k) // short enough to stay clear of the names
+      ..lineTo(28 * k, 40 * k)
       ..lineTo(0, 24 * k)
-      ..lineTo(-31 * k, 42 * k)
+      ..lineTo(-28 * k, 40 * k)
       ..close();
+    canvas.drawPath(arrow, Paint()..color = C.green);
     canvas.drawPath(
-        arrow.shift(Offset.fromDirection(math.pi / 2 - to * math.pi / 180, 5 * k)),
+        arrow,
         Paint()
-          ..color = const Color(0x330C4A3C)
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 7 * k));
-    for (final (left, color) in [(true, const Color(0xFF2C9A7C)), (false, C.green)]) {
-      canvas.save();
-      canvas.clipRect(Rect.fromLTRB(left ? -60 * k : 0, -90 * k, left ? 0 : 60 * k, 60 * k));
-      canvas.drawPath(arrow, Paint()..color = color);
-      canvas.drawPath(
-          arrow,
-          Paint()
-            ..color = color
-            ..style = PaintingStyle.stroke
-            ..strokeJoin = StrokeJoin.round
-            ..strokeWidth = 8 * k);
-      canvas.restore();
-    }
+          ..color = C.green
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round
+          ..strokeWidth = 5 * k);
     canvas.restore();
 
-    // The bead on the ring marks the Qibla; it belongs under the pointer above
-    final bead = c + _at(to, ring - 3 * k);
-    canvas.drawCircle(bead, 14 * k, Paint()..color = Colors.white);
-    canvas.drawCircle(bead, 9.5 * k, Paint()..color = aligned ? C.green : const Color(0xFFC99A3A));
-
     // The top of the phone
-    final top = c - Offset(0, ring + band / 2 + 4 * k);
-    final pointer = Path()
-      ..moveTo(top.dx, top.dy)
-      ..lineTo(top.dx - 9 * k, top.dy - 11 * k)
-      ..lineTo(top.dx + 9 * k, top.dy - 11 * k)
-      ..close();
-    canvas.drawPath(pointer, Paint()..color = C.deep);
+    canvas.drawLine(
+        c - Offset(0, ring - 7 * k),
+        c - Offset(0, ring + 7 * k),
+        Paint()
+          ..color = aligned ? C.green : C.ink
+          ..strokeWidth = 3 * k
+          ..strokeCap = StrokeCap.round);
   }
 
   @override
-  bool shouldRepaint(_Dial old) =>
-      old.qibla != qibla || old.north != north || old.aligned != aligned || old.live != live;
+  bool shouldRepaint(_Dial old) => old.qibla != qibla || old.north != north || old.aligned != aligned;
 }
