@@ -9,6 +9,8 @@
     <!-- Notifications: daily verse and prayer reminders -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- A prayer alarm fills the screen of a locked phone. Must be declared in Play Console. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
 
     <application>
         <!-- AdMob app ID. This is Google's TEST id: replace with your own before publishing. -->

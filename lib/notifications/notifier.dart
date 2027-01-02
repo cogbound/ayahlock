@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'dart:ui' show DartPluginRegistrant;
 
+import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
@@ -12,18 +13,28 @@ import '../prayer/prayer_calc.dart';
 import '../prayer/prayer_settings.dart';
 import '../wallpaper/service.dart' show isAndroidDevice;
 import '../l10n/l10n.dart';
+import 'ringing.dart';
 
 const _snoozeAction = 'snooze';
 const _snoozeMinutes = 10;
+const _alarmChannel = 'prayer_alarm';
+
+/// First line of an alarm's payload; MainActivity.kt looks for it too.
+const _alarmMark = 'alarm';
 
 /// Alarms with these ids or higher (snoozed, test) are left alone when the
 /// other reminders are scheduled again.
 const _keepFromId = 900;
 
-/// Runs when Snooze is pressed on a ringing alarm, even if the app is closed.
+/// Runs when Snooze is pressed on a ringing alarm, even if the app is closed,
+/// and when the alarm opens the app to fill the screen.
 /// (Stop needs no code: Android removes the notification, which ends the ringing.)
 @pragma('vm:entry-point')
 void onAlarmAction(NotificationResponse r) {
+  if (r.actionId == null && (r.payload ?? '').startsWith('$_alarmMark\n')) {
+    Notifier.checkRinging();
+    return;
+  }
   if (r.actionId != _snoozeAction) return;
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
@@ -101,7 +112,7 @@ class Notifier {
   /// Rings with the phone's own alarm sound, at the alarm volume, until it is
   /// stopped or five minutes have passed.
   static Future<void> _ring(int id, DateTime when, String title, String body) async {
-    final payload = '$title\n$body\n${L.lang}';
+    final payload = '$_alarmMark\n$title\n$body\n${L.lang}';
     await _plugin.zonedSchedule(
       id: id,
       title: title,
@@ -110,7 +121,7 @@ class Notifier {
       scheduledDate: tz.TZDateTime.from(when, tz.UTC),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
-          'prayer_alarm',
+          _alarmChannel,
           'Prayer alarms',
           channelDescription: 'Rings like an alarm clock at the prayers you choose',
           importance: Importance.max,
@@ -122,6 +133,8 @@ class Notifier {
           vibrationPattern: Int64List.fromList([0, 800, 600, 800, 600]),
           additionalFlags: Int32List.fromList([4]), // FLAG_INSISTENT: repeat the sound
           ongoing: true,
+          autoCancel: false, // a tap opens the alarm page; only Stop ends it
+          fullScreenIntent: true, // fills the screen when the phone is locked
           timeoutAfter: const Duration(minutes: 5).inMilliseconds,
           styleInformation: BigTextStyleInformation(body),
           actions: [
@@ -140,10 +153,60 @@ class Notifier {
 
   static Future<void> snooze(String payload) async {
     final p = payload.split('\n');
-    if (p.length != 3) return;
+    if (p.length != 4 || p[0] != _alarmMark) return;
     await init();
-    L.lang = p[2];
-    await _ring(_keepFromId, DateTime.now().add(const Duration(minutes: _snoozeMinutes)), p[0], p[1]);
+    L.lang = p[3];
+    await _ring(_keepFromId, DateTime.now().add(const Duration(minutes: _snoozeMinutes)), p[1], p[2]);
+  }
+
+  // ---- The alarm page ----
+
+  static const _screen = MethodChannel('ayahlock/alarm'); // see MainActivity.kt
+
+  /// Looks whether an alarm rings now, and shows or hides its page.
+  static Future<void> checkRinging() async {
+    if (!isAndroidDevice) return;
+    try {
+      await init();
+      for (final n in await _plugin.getActiveNotifications()) {
+        final id = n.id;
+        if (n.channelId != _alarmChannel || id == null) continue;
+        ringing.value = RingingAlarm(id, n.title ?? '', n.body ?? '');
+        return;
+      }
+      await _leavePage(); // also when Android reopened the app for an alarm long gone
+    } catch (_) {
+      // Without this answer the notification itself still has both buttons.
+    }
+  }
+
+  static Future<void> _leavePage() async {
+    await _screen.invokeMethod<void>('done'); // first hide the app behind the lock screen
+    ringing.value = null;
+  }
+
+  /// Stops the ringing alarm, and with [snoozeIt] rings again in ten minutes.
+  static Future<void> stopRinging({bool snoozeIt = false}) async {
+    final a = ringing.value;
+    if (a == null) return;
+    await _plugin.cancel(id: a.id); // the sound ends first, whatever happens next
+    try {
+      if (snoozeIt) await snooze('$_alarmMark\n${a.title}\n${a.body}\n${L.lang}');
+    } finally {
+      await _leavePage();
+    }
+  }
+
+  /// Android 14 and later may ask the user first.
+  static Future<bool> canFullScreen() async {
+    if (!isAndroidDevice) return true;
+    return await _screen.invokeMethod<bool>('canFullScreen') ?? true;
+  }
+
+  static Future<void> requestFullScreen() async {
+    if (!isAndroidDevice) return;
+    await init();
+    await _android?.requestFullScreenIntentPermission();
   }
 
   /// Rings in a few seconds, so people can hear what to expect.
@@ -224,8 +287,10 @@ class Notifier {
             id++;
             final when = e.time.add(Duration(minutes: p.alarmOffsets[i]));
             if (when.isAfter(now)) {
-              await _ring(id, when, t('{name} alarm', {'name': name}),
-                  t('{name} begins at {time}', {'name': name, 'time': formatTime(e.time)}));
+              await _ring(id, when, name,
+                  p.alarmOffsets[i] == 0
+                      ? t('The prayer time has begun')
+                      : t('Prayer time begins at {time}', {'time': formatTime(e.time)}));
             }
             continue;
           }

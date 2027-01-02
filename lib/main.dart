@@ -3,8 +3,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'app_state.dart';
+import 'data/settings.dart';
 import 'l10n/l10n.dart';
+import 'notifications/notifier.dart';
+import 'notifications/ringing.dart';
 import 'premium/ads.dart';
+import 'screens/alarm_screen.dart';
 import 'screens/amal_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/prayer_screen.dart';
@@ -20,6 +24,9 @@ Future<void> main() async {
     await Workmanager().initialize(callbackDispatcher);
   }
   final state = AppState();
+  // When an alarm opened the app, its page is the first thing to show.
+  await Notifier.checkRinging().timeout(const Duration(seconds: 2), onTimeout: () {});
+  if (ringing.value != null) L.lang = (await AppSettings.load()).lang;
   runApp(DailyVerseApp(state: state));
   await state.init();
   await setUpAds();
@@ -42,6 +49,15 @@ class DailyVerseApp extends StatelessWidget {
         supportedLocales: const [Locale('en'), Locale('bn'), Locale('hi'), Locale('ur')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         theme: appTheme(),
+        builder: (context, child) => ValueListenableBuilder<RingingAlarm?>(
+          valueListenable: ringing,
+          builder: (context, alarm, _) => Stack(
+            children: [
+              ExcludeSemantics(excluding: alarm != null, child: child ?? const SizedBox.shrink()),
+              if (alarm != null) Positioned.fill(child: ExcludeFocus(child: AlarmScreen(alarm: alarm))),
+            ],
+          ),
+        ),
         home: HomeShell(state: state),
       ),
     );
@@ -59,7 +75,10 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int tab = 0;
   // Counts the day as active when the app comes back to the front.
-  late final AppLifecycleListener _life = AppLifecycleListener(onResume: () => widget.state.markActive());
+  late final AppLifecycleListener _life = AppLifecycleListener(onResume: () {
+    widget.state.markActive();
+    Notifier.checkRinging();
+  });
 
   @override
   void initState() {

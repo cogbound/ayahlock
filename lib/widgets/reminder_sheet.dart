@@ -32,6 +32,7 @@ class _ReminderSheet extends StatefulWidget {
 class _ReminderSheetState extends State<_ReminderSheet> {
   static const _step = 5, _max = 60;
   bool _allowed = true;
+  bool _full = true; // may fill the screen of a locked phone
   late final AppLifecycleListener _life;
 
   AppState get state => widget.state;
@@ -53,7 +54,12 @@ class _ReminderSheetState extends State<_ReminderSheet> {
 
   Future<void> _check() async {
     final ok = await state.canRingOnTime();
-    if (mounted) setState(() => _allowed = ok);
+    final full = await state.canFillScreen();
+    if (!mounted) return;
+    setState(() {
+      _allowed = ok;
+      _full = full;
+    });
   }
 
   Future<void> _choose({required bool on, required bool alarm}) => state.updatePrayer((p) {
@@ -108,37 +114,23 @@ class _ReminderSheetState extends State<_ReminderSheet> {
                     ),
                     const SizedBox(height: 16),
                     if (!_allowed)
-                      Container(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
-                        decoration: BoxDecoration(color: C.roseTint, borderRadius: BorderRadius.circular(16)),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(t('Android must allow alarms first, or this one may ring late.'),
-                                  style: const TextStyle(fontSize: 15, height: 1.4, color: C.ink)),
-                            ),
-                            TextButton(
-                              onPressed: () async {
-                                await state.allowExactAlarms();
-                                await _check();
-                              },
-                              child: Text(t('Allow'),
-                                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: C.rose)),
-                            ),
-                          ],
-                        ),
-                      )
-                    else
+                      _ask(t('Android must allow alarms first, or this one may ring late.'), state.allowExactAlarms)
+                    else ...[
+                      if (!_full) ...[
+                        _ask(t('Allow the alarm to fill the screen when the phone is locked.'), state.allowFillScreen),
+                        const SizedBox(height: 12),
+                      ],
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size.fromHeight(48),
                           foregroundColor: C.green,
                           side: const BorderSide(color: Color(0xFFC9D6D0)),
                         ),
-                        onPressed: () => state.testAlarm(t('{name} alarm', {'name': name})),
+                        onPressed: () => state.testAlarm(name),
                         icon: const Icon(Icons.volume_up_outlined, size: 20),
                         label: Text(t('Try it: rings in 5 seconds'), style: const TextStyle(fontSize: 16)),
                       ),
+                    ],
                   ],
                 ],
               ),
@@ -149,6 +141,25 @@ class _ReminderSheetState extends State<_ReminderSheet> {
 
   void _move(int by) =>
       state.updatePrayer((p) => p.alarmOffsets[i] = (p.alarmOffsets[i] + by).clamp(-_max, _max).toInt());
+
+  /// Something the phone's settings must allow first.
+  Widget _ask(String text, Future<void> Function() allow) => Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
+        decoration: BoxDecoration(color: C.roseTint, borderRadius: BorderRadius.circular(16)),
+        child: Row(
+          children: [
+            Expanded(child: Text(text, style: const TextStyle(fontSize: 15, height: 1.4, color: C.ink))),
+            TextButton(
+              onPressed: () async {
+                await allow();
+                await _check();
+              },
+              child: Text(t('Allow'),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: C.rose)),
+            ),
+          ],
+        ),
+      );
 
   Widget _round(IconData icon, bool enabled, VoidCallback onTap) => IconButton.filled(
         style: IconButton.styleFrom(backgroundColor: C.tint, foregroundColor: C.green, fixedSize: const Size(48, 48)),

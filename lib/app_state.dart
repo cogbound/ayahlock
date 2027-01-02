@@ -15,6 +15,7 @@ import 'data/backgrounds.dart' as backgrounds;
 import 'data/settings.dart';
 import 'data/verses.dart';
 import 'notifications/notifier.dart';
+import 'notifications/ringing.dart';
 import 'premium/premium.dart';
 import 'prayer/cities.dart';
 import 'prayer/prayer_settings.dart';
@@ -205,7 +206,7 @@ class AppState extends ChangeNotifier {
   /// Asks for a Play Store rating once, after 7 days in a row: a moment when the
   /// app has clearly been useful. Google decides whether the card actually appears.
   Future<void> _maybeAskForReview() async {
-    if (settings.askedReview || settings.streakDays < 7 || !isAndroidDevice) return;
+    if (settings.askedReview || settings.streakDays < 7 || !isAndroidDevice || ringing.value != null) return;
     await updateReader((s) => s.askedReview = true);
     try {
       await Future.delayed(const Duration(seconds: 4)); // let the app settle first
@@ -284,6 +285,22 @@ class AppState extends ChangeNotifier {
     } catch (_) {
       return false;
     }
+  }
+
+  /// Whether an alarm may fill the screen of a locked phone.
+  Future<bool> canFillScreen() async {
+    if (!isAndroidDevice) return true;
+    try {
+      return await Notifier.canFullScreen();
+    } catch (_) {
+      return true; // nothing to ask for
+    }
+  }
+
+  Future<void> allowFillScreen() async {
+    try {
+      await Notifier.requestFullScreen();
+    } catch (_) {}
   }
 
   /// Asks for notification permission if needed, then rings in five seconds.

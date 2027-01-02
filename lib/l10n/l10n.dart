@@ -394,6 +394,9 @@ const _tr = <String, Map<String, String>>{
     'Hold your phone flat': 'ফোনটা সমান করে ধরুন',
     'You can pray in this direction': 'এদিকে ফিরে নামাজ পড়তে পারেন',
     'If the direction looks wrong, move away from metal and magnets, and move the phone in a figure 8 a few times.': 'দিক ভুল মনে হলে ধাতু ও চুম্বক থেকে দূরে যান, আর ফোনটা কয়েকবার ৮-এর মতো করে ঘোরান।',
+    'The prayer time has begun': 'নামাজের সময় শুরু হয়েছে',
+    'Prayer time begins at {time}': 'নামাজের সময় শুরু {time}',
+    'Allow the alarm to fill the screen when the phone is locked.': 'ফোন লক থাকলে অ্যালার্ম যেন পুরো পর্দায় আসে, তার অনুমতি দিন।',
   },
   'hi': {
     'Stop': 'रोकें',
@@ -983,5 +986,8 @@ const _tr = <String, Map<String, String>>{
     'Hold your phone flat': 'فون سیدھا ہموار پکڑیں',
     'You can pray in this direction': 'آپ اس رخ پر نماز پڑھ سکتے ہیں',
     'If the direction looks wrong, move away from metal and magnets, and move the phone in a figure 8 a few times.': 'اگر سمت غلط لگے تو دھات اور مقناطیس سے دور جائیں، اور فون کو چند بار 8 کی شکل میں گھمائیں۔',
+    'The prayer time has begun': 'نماز کا وقت شروع ہو گیا ہے',
+    'Prayer time begins at {time}': 'نماز کا وقت شروع: {time}',
+    'Allow the alarm to fill the screen when the phone is locked.': 'فون لاک ہو تو الارم کو پوری اسکرین پر آنے کی اجازت دیں۔',
   },
 };
