@@ -274,6 +274,23 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<bool> canRingOnTime() async {
+    if (!isAndroidDevice) return true;
+    try {
+      return await Notifier.canUseExactAlarms();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Asks for notification permission if needed, then rings in five seconds.
+  Future<void> testAlarm(String title) async {
+    try {
+      await Notifier.requestPermission();
+      await Notifier.testAlarm(title);
+    } catch (_) {}
+  }
+
   Future<void> chooseCity(City c) {
     final d = defaultsFor(c.country);
     return updatePrayer((p) {

@@ -9,6 +9,7 @@ import '../prayer/cities.dart';
 import '../prayer/prayer_calc.dart';
 import 'prayer_calendar_screen.dart';
 import 'qibla_screen.dart';
+import '../widgets/reminder_sheet.dart';
 import '../l10n/l10n.dart';
 
 const _green = Color(0xFF0F6B55);
@@ -507,9 +508,14 @@ class _PrayerScreenState extends State<PrayerScreen> {
           Text('${formatTime(w.start)} – ${formatTime(w.end)}',
               style: TextStyle(fontSize: 15, fontWeight: active ? FontWeight.w700 : FontWeight.w500, color: color)),
           IconButton(
-            tooltip: t(on ? '{name} reminder on' : '{name} reminder off', {'name': t(w.name)}),
-            onPressed: () => widget.state.updatePrayer((x) => x.reminders[i] = !x.reminders[i]),
-            icon: Icon(on ? Icons.notifications_active : Icons.notifications_off_outlined,
+            tooltip: t('{name} reminder', {'name': t(w.name)}),
+            onPressed: () => showReminderSheet(context, widget.state, i),
+            icon: Icon(
+                !on
+                    ? Icons.notifications_off_outlined
+                    : p.alarms[i]
+                        ? Icons.alarm
+                        : Icons.notifications_active,
                 size: 20, color: active ? Colors.white : (on ? _green : _muted)),
           ),
         ],

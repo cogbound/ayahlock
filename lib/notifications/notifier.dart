@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+import 'dart:ui' show DartPluginRegistrant;
+
+import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -8,6 +12,23 @@ import '../prayer/prayer_calc.dart';
 import '../prayer/prayer_settings.dart';
 import '../wallpaper/service.dart' show isAndroidDevice;
 import '../l10n/l10n.dart';
+
+const _snoozeAction = 'snooze';
+const _snoozeMinutes = 10;
+
+/// Alarms with these ids or higher (snoozed, test) are left alone when the
+/// other reminders are scheduled again.
+const _keepFromId = 900;
+
+/// Runs when Snooze is pressed on a ringing alarm, even if the app is closed.
+/// (Stop needs no code: Android removes the notification, which ends the ringing.)
+@pragma('vm:entry-point')
+void onAlarmAction(NotificationResponse r) {
+  if (r.actionId != _snoozeAction) return;
+  WidgetsFlutterBinding.ensureInitialized();
+  DartPluginRegistrant.ensureInitialized();
+  Notifier.snooze(r.payload ?? '');
+}
 
 /// Daily verse notification and prayer reminders.
 ///
@@ -28,6 +49,8 @@ class Notifier {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
+      onDidReceiveNotificationResponse: onAlarmAction,
+      onDidReceiveBackgroundNotificationResponse: onAlarmAction,
     );
     _ready = true;
   }
@@ -73,11 +96,71 @@ class Notifier {
     ),
   );
 
+  // ---- Alarms ----
+
+  /// Rings with the phone's own alarm sound, at the alarm volume, until it is
+  /// stopped or five minutes have passed.
+  static Future<void> _ring(int id, DateTime when, String title, String body) async {
+    final payload = '$title\n$body\n${L.lang}';
+    await _plugin.zonedSchedule(
+      id: id,
+      title: title,
+      body: body,
+      payload: payload,
+      scheduledDate: tz.TZDateTime.from(when, tz.UTC),
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'prayer_alarm',
+          'Prayer alarms',
+          channelDescription: 'Rings like an alarm clock at the prayers you choose',
+          importance: Importance.max,
+          priority: Priority.max,
+          category: AndroidNotificationCategory.alarm,
+          visibility: NotificationVisibility.public,
+          sound: const UriAndroidNotificationSound('content://settings/system/alarm_alert'),
+          audioAttributesUsage: AudioAttributesUsage.alarm,
+          vibrationPattern: Int64List.fromList([0, 800, 600, 800, 600]),
+          additionalFlags: Int32List.fromList([4]), // FLAG_INSISTENT: repeat the sound
+          ongoing: true,
+          timeoutAfter: const Duration(minutes: 5).inMilliseconds,
+          styleInformation: BigTextStyleInformation(body),
+          actions: [
+            AndroidNotificationAction('stop', t('Stop')),
+            AndroidNotificationAction(
+                _snoozeAction, t('Snooze {n} min', {'n': localDigits('$_snoozeMinutes')})),
+          ],
+        ),
+      ),
+      // The most reliable kind: Android treats it as a real alarm clock.
+      androidScheduleMode: await canUseExactAlarms()
+          ? AndroidScheduleMode.alarmClock
+          : AndroidScheduleMode.inexactAllowWhileIdle,
+    );
+  }
+
+  static Future<void> snooze(String payload) async {
+    final p = payload.split('\n');
+    if (p.length != 3) return;
+    await init();
+    L.lang = p[2];
+    await _ring(_keepFromId, DateTime.now().add(const Duration(minutes: _snoozeMinutes)), p[0], p[1]);
+  }
+
+  /// Rings in a few seconds, so people can hear what to expect.
+  static Future<void> testAlarm(String title) async {
+    if (!isAndroidDevice) return;
+    await init();
+    await _ring(_keepFromId + 1, DateTime.now().add(const Duration(seconds: 5)), title, t('This is a test alarm.'));
+  }
+
   static Future<void> reschedule(AppSettings s, PrayerSettings p, VerseLibrary lib) async {
     if (!isAndroidDevice) return;
     await init();
     L.lang = s.lang;
-    await _plugin.cancelAll();
+    // Only what is still to come, so an alarm that is ringing now keeps ringing.
+    for (final n in await _plugin.pendingNotificationRequests()) {
+      if (n.id < _keepFromId) await _plugin.cancel(id: n.id);
+    }
 
     final mode = await canUseExactAlarms()
         ? AndroidScheduleMode.exactAllowWhileIdle
@@ -137,6 +220,15 @@ class Notifier {
           if (!p.reminders[i]) continue;
           final e = prayers[i];
           final name = t(displayName(e.name, e.time));
+          if (p.alarms[i]) {
+            id++;
+            final when = e.time.add(Duration(minutes: p.alarmOffsets[i]));
+            if (when.isAfter(now)) {
+              await _ring(id, when, t('{name} alarm', {'name': name}),
+                  t('{name} begins at {time}', {'name': name, 'time': formatTime(e.time)}));
+            }
+            continue;
+          }
           await at(e.time, t('{name} time', {'name': name}),
               t('It is time for {name} · {time}', {'name': name, 'time': formatTime(e.time)}), _prayerDetails);
         }
