@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../app_state.dart';
+import '../data/features.dart';
 import '../data/verses.dart';
 import '../l10n/l10n.dart';
 import '../prayer/cities.dart';
@@ -86,7 +87,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           const SizedBox(height: 16),
           Text('Choose your language', textAlign: TextAlign.center, style: title),
           const SizedBox(height: 6),
-          const Text('ভাষা বেছে নিন · भाषा चुनें · زبان منتخب کریں', textAlign: TextAlign.center, style: body),
+          const Text('ভাষা বেছে নিন${hindiEnabled ? ' · भाषा चुनें' : ''} · زبان منتخب کریں', textAlign: TextAlign.center, style: body),
           const SizedBox(height: 28),
           for (final e in languages.entries)
             Padding(

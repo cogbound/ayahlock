@@ -112,13 +112,16 @@ class AppSettings {
   void pruneSavedVerses() =>
       savedVerses.removeWhere((ref, _) => ref != pinnedRef && !favorites.contains(ref));
 
+  /// A saved language, or null when the app no longer offers it.
+  static String? _offered(String? lang) => languages.containsKey(lang) ? lang : null;
+
   /// [reload] re-reads from disk; needed in the background task,
   /// which runs separately from the app.
   static Future<AppSettings> load({bool reload = false}) async {
     final p = await SharedPreferences.getInstance();
     if (reload) await p.reload();
     return AppSettings(
-      lang: p.getString('lang') ?? 'en',
+      lang: _offered(p.getString('lang')) ?? 'en',
       showArabic: p.getBool('showArabic') ?? true,
       style: WallStyle.values.firstWhere(
         (s) => s.name == p.getString('style'),
@@ -146,7 +149,7 @@ class AppSettings {
       quranTr: p.getDouble('quranTr') ?? 16,
       quranShowTr: p.getBool('quranShowTr') ?? true,
       quranNotes: p.getBool('quranNotes') ?? true,
-      quranTr2: p.getString('quranTr2'),
+      quranTr2: _offered(p.getString('quranTr2')),
       quranTheme: p.getString('quranTheme') ?? 'light',
       streakDays: p.getInt('streakDays') ?? 0,
       lastActiveDay: p.getString('lastActiveDay'),

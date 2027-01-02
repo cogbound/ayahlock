@@ -169,7 +169,8 @@ class SettingsScreen extends StatelessWidget {
             padding: EdgeInsets.all(16),
             child: Text(
               [
-                for (final e in state.library!.credits.entries) '${e.key.toUpperCase()}: ${e.value}',
+                for (final e in state.library!.credits.entries)
+                  if (e.key == 'ar' || languages.containsKey(e.key)) '${e.key.toUpperCase()}: ${e.value}',
                 if (state.photoCredits.isNotEmpty) '\n${t('Photo credits')}: ${state.photoCredits.join(', ')}',
               ].join('\n'),
               style: theme.textTheme.bodySmall,

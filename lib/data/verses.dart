@@ -3,13 +3,14 @@ import 'dart:convert';
 import 'package:flutter/services.dart' show rootBundle;
 
 import '../l10n/l10n.dart';
+import 'features.dart';
 import 'surah_names.dart';
 
 /// Translation languages the user can pick. Arabic is always available.
 const languages = <String, String>{
   'en': 'English',
   'bn': 'বাংলা (Bangla)',
-  'hi': 'हिन्दी (Hindi)',
+  if (hindiEnabled) 'hi': 'हिन्दी (Hindi)',
   'ur': 'اردو (Urdu)',
 };
 
