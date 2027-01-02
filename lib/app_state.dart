@@ -10,6 +10,7 @@ import 'package:in_app_review/in_app_review.dart';
 import 'package:lock_wallpaper/lock_wallpaper.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'amal/amal.dart';
 import 'data/backgrounds.dart' as backgrounds;
 import 'data/settings.dart';
 import 'data/verses.dart';
@@ -26,6 +27,7 @@ class AppState extends ChangeNotifier {
   AppSettings settings = AppSettings();
   PrayerSettings prayer = PrayerSettings();
   final Premium premium = Premium();
+  final Amal amal = Amal(); // tasbih and prayer record
 
   AppState() {
     premium.addListener(notifyListeners);
@@ -49,6 +51,7 @@ class AppState extends ChangeNotifier {
   Future<void> init() async {
     settings = await AppSettings.load();
     prayer = await PrayerSettings.load();
+    await amal.load();
     library = await VerseLibrary.load();
     photoCredits = await backgrounds.photoCredits();
     unawaited(premium.init());

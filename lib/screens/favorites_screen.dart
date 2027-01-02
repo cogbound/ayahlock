@@ -5,9 +5,10 @@ import '../data/verses.dart';
 import '../l10n/l10n.dart';
 import 'share_screen.dart';
 
-class FavoritesScreen extends StatelessWidget {
+/// Favorite verses, shown inside the Quran tab.
+class FavoritesList extends StatelessWidget {
   final AppState state;
-  FavoritesScreen({super.key, required this.state});
+  FavoritesList({super.key, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -16,22 +17,14 @@ class FavoritesScreen extends StatelessWidget {
     final theme = Theme.of(context);
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(20, 16, 20, 24),
+      padding: EdgeInsets.only(bottom: 16),
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(t('Favorites'),
-                  style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-            ),
-            OutlinedButton.icon(
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                builder: (_) => _AllVersesPage(state: state),
-              )),
-              icon: Icon(Icons.add),
-              label: Text(t('Add verse')),
-            ),
-          ],
+        OutlinedButton.icon(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+            builder: (_) => _AllVersesPage(state: state),
+          )),
+          icon: Icon(Icons.add),
+          label: Text(t('Add verse')),
         ),
         SizedBox(height: 6),
         Text(

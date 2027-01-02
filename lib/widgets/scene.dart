@@ -44,7 +44,8 @@ class SceneHeader extends StatelessWidget {
   final Scene scene;
   final double height;
   final Widget child;
-  const SceneHeader({super.key, required this.scene, required this.height, required this.child});
+  final double? top; // another starting point in the painting than [Scene.top]
+  const SceneHeader({super.key, required this.scene, required this.height, required this.child, this.top});
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +58,7 @@ class SceneHeader extends StatelessWidget {
           builder: (context, box) {
             // All paintings are 4 wide by 5 high.
             final spare = box.maxWidth * 1.25 - height;
-            final y = spare <= 0 ? 0.0 : (scene.top * box.maxWidth / spare).clamp(0.0, 1.0) * 2 - 1;
+            final y = spare <= 0 ? 0.0 : ((top ?? scene.top) * box.maxWidth / spare).clamp(0.0, 1.0) * 2 - 1;
             return Stack(
               fit: StackFit.expand,
               children: [

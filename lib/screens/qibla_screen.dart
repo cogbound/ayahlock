@@ -150,16 +150,14 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   child: Icon(Icons.arrow_drop_down, size: 48, color: aligned ? _green : Colors.black87),
                 ),
                 Container(
-                  width: 92,
-                  height: 92,
+                  width: 22,
+                  height: 22,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: aligned ? _green : Colors.white,
-                    boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 8)],
+                    color: Colors.white,
+                    border: Border.all(color: aligned ? _green : _gold, width: 6),
                   ),
-                  alignment: Alignment.center,
-                  child: Icon(Icons.mosque, size: 44, color: aligned ? Colors.white : _gold),
-                ),
+                                ),
               ],
             ),
           ),
@@ -202,7 +200,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
   }
 }
 
-/// Compass dial: N/E/S/W, tick marks and the Kaaba marker at the Qibla angle.
+/// Compass dial: N/E/S/W, tick marks and a plain arrow at the Qibla angle.
 class _Dial extends CustomPainter {
   final double qibla;
   final bool aligned;
@@ -251,19 +249,22 @@ class _Dial extends CustomPainter {
       tp.paint(canvas, pos - Offset(tp.width / 2, tp.height / 2));
     });
 
-    // Line and Kaaba marker towards the Qibla
+    // An arrow towards the Qibla
     final qa = (qibla - 90) * math.pi / 180;
     final dir = Offset(math.cos(qa), math.sin(qa));
+    final side = Offset(-dir.dy, dir.dx);
+    final mark = aligned ? _green : _gold;
     canvas.drawLine(
-        c + dir * 50,
-        c + dir * (r - 30),
+        c + dir * 11,
+        c + dir * (r - 20),
         Paint()
-          ..color = _gold
-          ..strokeWidth = 4
+          ..color = mark
+          ..strokeWidth = 5
           ..strokeCap = StrokeCap.round);
-    final kaaba = c + dir * (r - 12);
-    canvas.drawRect(Rect.fromCenter(center: kaaba, width: 22, height: 22), Paint()..color = const Color(0xFF1B1B1B));
-    canvas.drawRect(Rect.fromLTWH(kaaba.dx - 11, kaaba.dy - 5, 22, 4), Paint()..color = _gold);
+    final tip = c + dir * (r + 4), base = c + dir * (r - 24);
+    canvas.drawPath(
+        Path()..addPolygon([tip, base + side * 14, base - side * 14], true),
+        Paint()..color = mark);
   }
 
   @override

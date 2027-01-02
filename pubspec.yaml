@@ -55,6 +55,7 @@ flutter:
     - assets/verses.json
     - assets/backgrounds/
     - assets/scenes/
+    - assets/stories/
     - assets/quran/
     - assets/quran/ar/
     - assets/quran/en/

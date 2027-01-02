@@ -4,8 +4,8 @@ import 'package:workmanager/workmanager.dart';
 
 import 'app_state.dart';
 import 'l10n/l10n.dart';
-import 'screens/favorites_screen.dart';
 import 'premium/ads.dart';
+import 'screens/amal_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/prayer_screen.dart';
 import 'screens/quran_home_screen.dart';
@@ -89,12 +89,12 @@ class _HomeShellState extends State<HomeShell> {
       ),
       QuranHomeScreen(state: s),
       PrayerScreen(state: s),
-      FavoritesScreen(state: s),
+      AmalScreen(state: s, onOpenPrayer: () => setState(() => tab = 2)),
       SettingsScreen(state: s),
     ];
     return Scaffold(
-      // The Today painting runs up behind the status bar.
-      body: SafeArea(top: tab != 0, child: pages[tab]),
+      // The paintings on Today and Amal run up behind the status bar.
+      body: SafeArea(top: tab != 0 && tab != 3, child: pages[tab]),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -108,7 +108,7 @@ class _HomeShellState extends State<HomeShell> {
               NavigationDestination(icon: const Icon(Icons.wb_twilight_outlined), label: t('Today')),
               NavigationDestination(icon: const Icon(Icons.menu_book_outlined), label: t('Quran')),
               NavigationDestination(icon: const Icon(Icons.mosque_outlined), label: t('Prayer')),
-              NavigationDestination(icon: const Icon(Icons.favorite_border), label: t('Favorites')),
+              NavigationDestination(icon: const Icon(Icons.volunteer_activism_outlined), label: t('Amal')),
               NavigationDestination(icon: const Icon(Icons.tune), label: t('Settings')),
             ],
           ),

@@ -6,9 +6,10 @@ import '../app_state.dart';
 import '../l10n/l10n.dart';
 import '../quran/quran.dart';
 import '../quran/widgets.dart';
+import 'favorites_screen.dart';
 import 'reader_screen.dart';
 
-/// The Quran tab: continue reading, search, all surahs and bookmarks. No ads here.
+/// The Quran tab: continue reading, search, all surahs, bookmarks and favorites. No ads here.
 class QuranHomeScreen extends StatefulWidget {
   final AppState state;
   const QuranHomeScreen({super.key, required this.state});
@@ -19,7 +20,7 @@ class QuranHomeScreen extends StatefulWidget {
 
 class _QuranHomeScreenState extends State<QuranHomeScreen> {
   List<Surah>? _surahs;
-  bool _bookmarksTab = false;
+  int _list = 0; // 0 surahs, 1 bookmarks, 2 favorites
   final _search = TextEditingController();
   Timer? _debounce;
   List<SearchHit>? _hits;
@@ -120,14 +121,15 @@ class _QuranHomeScreenState extends State<QuranHomeScreen> {
           ),
           const SizedBox(height: 12),
           if (_hits == null && !_searching) ...[
-            SegmentedButton<bool>(
+            SegmentedButton<int>(
               showSelectedIcon: false,
               segments: [
-                ButtonSegment(value: false, label: Text(t('Surahs'))),
-                ButtonSegment(value: true, label: Text(t('Bookmarks'))),
+                ButtonSegment(value: 0, label: Text(t('Surahs'))),
+                ButtonSegment(value: 1, label: Text(t('Bookmarks'))),
+                ButtonSegment(value: 2, label: Text(t('Favorites'))),
               ],
-              selected: {_bookmarksTab},
-              onSelectionChanged: (v) => setState(() => _bookmarksTab = v.first),
+              selected: {_list},
+              onSelectionChanged: (v) => setState(() => _list = v.first),
             ),
             const SizedBox(height: 10),
           ],
@@ -136,9 +138,11 @@ class _QuranHomeScreenState extends State<QuranHomeScreen> {
                 ? const Center(child: CircularProgressIndicator())
                 : _hits != null
                     ? _results(_hits!)
-                    : _bookmarksTab
+                    : _list == 1
                         ? _bookmarks()
-                        : ListView.builder(
+                        : _list == 2
+                            ? FavoritesList(state: state)
+                            : ListView.builder(
                             padding: const EdgeInsets.only(bottom: 12),
                             itemCount: all.length,
                             itemBuilder: (context, i) => _surahTile(all[i]),
