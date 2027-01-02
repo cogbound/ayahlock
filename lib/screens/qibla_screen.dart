@@ -10,8 +10,8 @@ import '../app_state.dart';
 import '../l10n/l10n.dart';
 import 'prayer_screen.dart' show placeLabel;
 
-const _green = Color(0xFF0B6B52);
-const _muted = Color(0xFF55635D);
+const _green = Color(0xFF0F6B55);
+const _muted = Color(0xFF52655E);
 const _gold = Color(0xFFC99A3A);
 
 /// Qibla compass. Uses the magnetometer and accelerometer, so it works
@@ -186,7 +186,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
             ),
           const SizedBox(height: 20),
           Card(
-            color: const Color(0xFFF4F6F5),
+            color: const Color(0xFFF4F8F6),
             elevation: 0,
             child: Padding(
               padding: const EdgeInsets.all(14),

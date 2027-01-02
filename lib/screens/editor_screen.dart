@@ -13,7 +13,7 @@ import 'premium_screen.dart';
 
 /// Position presets: vertical centre of the verse block.
 const _presets = <String, double>{'Top': 0.34, 'Middle': 0.61, 'Bottom': 0.80};
-const _green = Color(0xFF0B6B52);
+const _green = Color(0xFF0F6B55);
 
 /// Choose a background (pattern, minimal or your own photo) and move the verse.
 // Free: Emerald, Minimal, Night sky and your own photo, with the verse in the
@@ -187,7 +187,7 @@ class _EditorScreenState extends State<EditorScreen> {
             photoInUse != null && photoInUse == draft.myPhotoPath,
             _useMyPhoto,
             const ColoredBox(
-              color: Color(0xFFE6ECE9),
+              color: Color(0xFFE5ECE9),
               child: Center(child: Icon(Icons.add_photo_alternate_outlined, color: _green)),
             ),
           ),
@@ -277,7 +277,7 @@ class _EditorScreenState extends State<EditorScreen> {
               ),
             ),
             Text(t('Drag the verse up or down'),
-                style: theme.textTheme.bodySmall?.copyWith(color: Color(0xFF55635D))),
+                style: theme.textTheme.bodySmall?.copyWith(color: Color(0xFF52655E))),
             Expanded(
               flex: 4,
               child: ListView(

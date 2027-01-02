@@ -6,8 +6,8 @@ import '../app_state.dart';
 import '../l10n/l10n.dart';
 import '../prayer/prayer_calc.dart';
 
-const _green = Color(0xFF0B6B52);
-const _muted = Color(0xFF55635D);
+const _green = Color(0xFF0F6B55);
+const _muted = Color(0xFF52655E);
 const _cream = Color(0xFFF6F1E4);
 const _gold = Color(0xFFE9CF8F);
 const _goldDeep = Color(0xFFA9792B);
@@ -146,7 +146,7 @@ class _PrayerCalendarScreenState extends State<PrayerCalendarScreen> {
             margin: const EdgeInsets.symmetric(horizontal: 12),
             padding: const EdgeInsets.symmetric(vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFE3F0EB),
+              color: const Color(0xFFE8F2EE),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
@@ -210,7 +210,7 @@ class _PrayerCalendarScreenState extends State<PrayerCalendarScreen> {
                       borderRadius: BorderRadius.circular(12),
                       border: isToday
                           ? null
-                          : Border.all(color: isFriday ? const Color(0xFFEBD7A8) : const Color(0xFFE6ECE9)),
+                          : Border.all(color: isFriday ? const Color(0xFFEBD7A8) : const Color(0xFFE5ECE9)),
                     ),
                     child: Row(
                       children: [

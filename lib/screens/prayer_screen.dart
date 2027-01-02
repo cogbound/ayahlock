@@ -11,8 +11,8 @@ import 'prayer_calendar_screen.dart';
 import 'qibla_screen.dart';
 import '../l10n/l10n.dart';
 
-const _green = Color(0xFF0B6B52);
-const _muted = Color(0xFF55635D);
+const _green = Color(0xFF0F6B55);
+const _muted = Color(0xFF52655E);
 const _cream = Color(0xFFF6F1E4);
 const _gold = Color(0xFFE9CF8F);
 
@@ -441,7 +441,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
               )
             : null,
         borderRadius: BorderRadius.circular(20),
-        border: ramadan ? null : Border.all(color: const Color(0xFFE6ECE9)),
+        border: ramadan ? null : Border.all(color: const Color(0xFFE5ECE9)),
       ),
       child: Column(
         children: [
@@ -496,7 +496,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
       margin: EdgeInsets.only(top: 6),
       padding: EdgeInsets.fromLTRB(12, 2, 2, 2),
       decoration: BoxDecoration(
-        color: active ? _green : Color(0xFFF4F6F5),
+        color: active ? _green : Color(0xFFF4F8F6),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(

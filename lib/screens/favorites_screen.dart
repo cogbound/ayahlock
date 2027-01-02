@@ -36,7 +36,7 @@ class FavoritesScreen extends StatelessWidget {
         SizedBox(height: 6),
         Text(
           t('Pin a verse to keep it on your lock screen. While pinned, the daily verse is paused.'),
-          style: theme.textTheme.bodySmall?.copyWith(color: Color(0xFF55635D)),
+          style: theme.textTheme.bodySmall?.copyWith(color: Color(0xFF52655E)),
         ),
         SizedBox(height: 12),
         if (favs.isEmpty)
@@ -60,7 +60,7 @@ class FavoritesScreen extends StatelessWidget {
                       children: [
                         Text(v.label,
                             style: theme.textTheme.labelMedium?.copyWith(
-                                color: Color(0xFF0B6B52), fontWeight: FontWeight.w700)),
+                                color: Color(0xFF0F6B55), fontWeight: FontWeight.w700)),
                         SizedBox(height: 4),
                         Text(
                           v.translation(lang),

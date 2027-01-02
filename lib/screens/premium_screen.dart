@@ -5,8 +5,8 @@ import '../app_state.dart';
 import '../l10n/l10n.dart';
 import '../premium/premium.dart';
 
-const _green = Color(0xFF0B6B52);
-const _muted = Color(0xFF55635D);
+const _green = Color(0xFF0F6B55);
+const _muted = Color(0xFF52655E);
 
 String _planName(String id) => switch (id) {
       premiumMonthly => t('Monthly'),

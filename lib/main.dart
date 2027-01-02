@@ -11,9 +11,8 @@ import 'screens/prayer_screen.dart';
 import 'screens/quran_home_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/today_screen.dart';
+import 'theme.dart';
 import 'wallpaper/service.dart';
-
-const brandGreen = Color(0xFF0B6B52);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,11 +41,7 @@ class DailyVerseApp extends StatelessWidget {
         locale: Locale(state.settings.lang),
         supportedLocales: const [Locale('en'), Locale('bn'), Locale('hi'), Locale('ur')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: brandGreen),
-          scaffoldBackgroundColor: const Color(0xFFF4F6F5),
-          useMaterial3: true,
-        ),
+        theme: appTheme(),
         home: HomeShell(state: state),
       ),
     );
@@ -87,31 +82,36 @@ class _HomeShellState extends State<HomeShell> {
     if (!s.settings.onboarded) return OnboardingScreen(state: s);
 
     final pages = [
-      TodayScreen(state: s, onOpenPrayer: () => setState(() => tab = 2)),
+      TodayScreen(
+        state: s,
+        onOpenPrayer: () => setState(() => tab = 2),
+        onOpenQuran: () => setState(() => tab = 1),
+      ),
       QuranHomeScreen(state: s),
       PrayerScreen(state: s),
       FavoritesScreen(state: s),
       SettingsScreen(state: s),
     ];
     return Scaffold(
-      body: SafeArea(child: pages[tab]),
+      // The Today painting runs up behind the status bar.
+      body: SafeArea(top: tab != 0, child: pages[tab]),
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Small banner for free users. Never on the welcome flow, the Quran tab,
-          // the Quran reader, or for Premium.
-          AdBanner(show: !s.isPremium && tab != 1),
+          // Small banner for free users, only on Prayer and Settings: never
+          // beside a verse, on the welcome flow, or for Premium.
+          AdBanner(show: !s.isPremium && (tab == 2 || tab == 4)),
           NavigationBar(
-        selectedIndex: tab,
-        onDestinationSelected: (i) => setState(() => tab = i),
-        destinations: [
-          NavigationDestination(icon: const Icon(Icons.auto_stories_outlined), label: t('Today')),
-          NavigationDestination(icon: const Icon(Icons.menu_book_outlined), label: t('Quran')),
-          NavigationDestination(icon: const Icon(Icons.access_time), label: t('Prayer')),
-          NavigationDestination(icon: const Icon(Icons.favorite_border), label: t('Favorites')),
-          NavigationDestination(icon: const Icon(Icons.settings_outlined), label: t('Settings')),
-        ],
-      ),
+            selectedIndex: tab,
+            onDestinationSelected: (i) => setState(() => tab = i),
+            destinations: [
+              NavigationDestination(icon: const Icon(Icons.wb_twilight_outlined), label: t('Today')),
+              NavigationDestination(icon: const Icon(Icons.menu_book_outlined), label: t('Quran')),
+              NavigationDestination(icon: const Icon(Icons.mosque_outlined), label: t('Prayer')),
+              NavigationDestination(icon: const Icon(Icons.favorite_border), label: t('Favorites')),
+              NavigationDestination(icon: const Icon(Icons.tune), label: t('Settings')),
+            ],
+          ),
         ],
       ),
     );

@@ -22,7 +22,7 @@ class SettingsScreen extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(4, 20, 4, 8),
           child: Text(t.toUpperCase(),
               style: theme.textTheme.labelMedium?.copyWith(
-                  letterSpacing: 0.8, fontWeight: FontWeight.w700, color: Color(0xFF55635D))),
+                  letterSpacing: 0.8, fontWeight: FontWeight.w700, color: Color(0xFF52655E))),
         );
 
     return ListView(
@@ -54,7 +54,7 @@ class SettingsScreen extends StatelessWidget {
                 ListTile(
                   title: Text(e.value),
                   trailing: s.lang == e.key
-                      ? Icon(Icons.check_circle, color: Color(0xFF0B6B52))
+                      ? Icon(Icons.check_circle, color: Color(0xFF0F6B55))
                       : Icon(Icons.circle_outlined),
                   selected: s.lang == e.key,
                   onTap: () => state.update((x) => x.lang = e.key),

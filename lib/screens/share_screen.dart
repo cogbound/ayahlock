@@ -186,7 +186,7 @@ class _ShareScreenState extends State<ShareScreen> {
     final sz = size;
     final pro = state.isPremium;
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F6F5),
+      backgroundColor: const Color(0xFFF4F8F6),
       appBar: AppBar(title: Text(t('Share verse')), backgroundColor: Colors.white, surfaceTintColor: Colors.white),
       body: SafeArea(
         child: Column(
@@ -260,7 +260,7 @@ class _ShareScreenState extends State<ShareScreen> {
                   Flexible(
                     child: Text(t('Your lock screen stays the same'),
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF55635D))),
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF52655E))),
                   ),
                 ],
               ),
@@ -288,7 +288,7 @@ class _ShareScreenState extends State<ShareScreen> {
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
               decoration: const BoxDecoration(
                 color: Colors.white,
-                border: Border(top: BorderSide(color: Color(0xFFE6ECE9))),
+                border: Border(top: BorderSide(color: Color(0xFFE5ECE9))),
               ),
               child: Row(
                 children: [
@@ -339,7 +339,7 @@ class _ShareScreenState extends State<ShareScreen> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-          Text(ratio, style: const TextStyle(fontSize: 10, color: Color(0xFF55635D))),
+          Text(ratio, style: const TextStyle(fontSize: 10, color: Color(0xFF52655E))),
         ],
       );
 }
@@ -361,7 +361,7 @@ class _StyleTile extends StatelessWidget {
     } else if (style.photo) {
       fill = const ColoredBox(
         color: Colors.white,
-        child: Center(child: Icon(Icons.add_photo_alternate_outlined, color: Color(0xFF0B6B52))),
+        child: Center(child: Icon(Icons.add_photo_alternate_outlined, color: Color(0xFF0F6B55))),
       );
     } else {
       fill = DecoratedBox(
@@ -395,7 +395,7 @@ class _StyleTile extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: selected ? const Color(0xFF0B6B52) : const Color(0x1F12201B),
+                    color: selected ? const Color(0xFF0F6B55) : const Color(0x1F12201B),
                     width: selected ? 3 : 1,
                   ),
                 ),
@@ -427,7 +427,7 @@ class _StyleTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: selected ? const Color(0xFF0B6B52) : const Color(0xFF55635D),
+                  color: selected ? const Color(0xFF0F6B55) : const Color(0xFF52655E),
                 ),
               ),
             ],

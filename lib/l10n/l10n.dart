@@ -62,6 +62,11 @@ const _hijriMonths = {
 
 const _tr = <String, Map<String, String>>{
   'bn': {
+    '{n} min left': '{n} মিনিট বাকি',
+    '{h} h {n} min left': '{h} ঘণ্টা {n} মিনিট বাকি',
+    'Customize': 'সাজান',
+    'Set your location to see prayer times': 'নামাজের সময় দেখতে লোকেশন দিন',
+    '{surah}, verse {n}': '{surah}, আয়াত {n}',
     'Today': 'আজ',
     'Prayer': 'নামাজ',
     'Favorites': 'প্রিয়',
@@ -304,6 +309,11 @@ const _tr = <String, Map<String, String>>{
     'A new Quran verse on your lock screen every day': 'প্রতিদিন আপনার লক স্ক্রিনে কুরআনের নতুন আয়াত',
   },
   'hi': {
+    '{n} min left': '{n} मिनट बाकी',
+    '{h} h {n} min left': '{h} घंटे {n} मिनट बाकी',
+    'Customize': 'सजाएँ',
+    'Set your location to see prayer times': 'नमाज़ का समय देखने के लिए लोकेशन दें',
+    '{surah}, verse {n}': '{surah}, आयत {n}',
     'Today': 'आज',
     'Prayer': 'नमाज़',
     'Favorites': 'पसंदीदा',
@@ -546,6 +556,11 @@ const _tr = <String, Map<String, String>>{
     'A new Quran verse on your lock screen every day': 'हर दिन आपकी लॉक स्क्रीन पर क़ुरआन की नई आयत',
   },
   'ur': {
+    '{n} min left': '{n} منٹ باقی',
+    '{h} h {n} min left': '{h} گھنٹے {n} منٹ باقی',
+    'Customize': 'سجائیں',
+    'Set your location to see prayer times': 'نماز کے اوقات دیکھنے کے لیے مقام بتائیں',
+    '{surah}, verse {n}': '{surah}، آیت {n}',
     'Today': 'آج',
     'Prayer': 'نماز',
     'Favorites': 'پسندیدہ',

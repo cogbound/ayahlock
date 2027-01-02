@@ -8,11 +8,11 @@ import 'quran.dart';
 /// Bundled Quran font (see pubspec.yaml).
 const qFont = 'AmiriQuran';
 
-const qGreen = Color(0xFF0B6B52);
+const qGreen = Color(0xFF0F6B55);
 const qInk = Color(0xFF12201B);
-const qMuted = Color(0xFF55635D);
+const qMuted = Color(0xFF52655E);
 const qFaint = Color(0xFF8A9791);
-const qLine = Color(0xFFE6ECE9);
+const qLine = Color(0xFFE5ECE9);
 const qGold = Color(0xFFC99A3A);
 const qGoldText = Color(0xFF8A6420);
 const qPaper = Color(0xFFFBFAF6);
@@ -34,7 +34,7 @@ class StarBadge extends StatelessWidget {
     this.number, {
     super.key,
     this.size = 38,
-    this.fill = const Color(0xFFE3F0EB),
+    this.fill = const Color(0xFFE8F2EE),
     this.stroke = qGreen,
     this.textColor = qGreen,
   });
@@ -181,7 +181,7 @@ const readerPalettes = <String, ReaderPalette>{
     text: qInk,
     tr: Color(0xFF2E3B35),
     muted: qMuted,
-    noteBg: Color(0xFFF4F6F5),
+    noteBg: Color(0xFFF4F8F6),
     accent: qGreen,
     badgeText: qGoldText,
   ),
